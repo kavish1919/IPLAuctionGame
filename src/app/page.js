@@ -33,11 +33,13 @@ export default function Home() {
                     team: []
                 },
                 guest: null,
+                player3: null,
                 auctionState: {
                     currentPlayerIndex: 0,
                     currentBid: 0,
                     currentBidder: null,
-                    isPaused: true
+                    isPaused: true,
+                    passedPlayers: []
                 }
             });
             router.push(`/room/${roomRef.id}?player=host&name=${encodeURIComponent(playerName)}`);
@@ -57,7 +59,14 @@ export default function Home() {
             const roomSnap = await getDoc(roomRef);
 
             if (roomSnap.exists()) {
-                router.push(`/room/${roomId}?player=guest&name=${encodeURIComponent(playerName)}`);
+                const roomData = roomSnap.data();
+                if (!roomData.guest) {
+                    router.push(`/room/${roomId}?player=guest&name=${encodeURIComponent(playerName)}`);
+                } else if (!roomData.player3) {
+                    router.push(`/room/${roomId}?player=player3&name=${encodeURIComponent(playerName)}`);
+                } else {
+                    alert("Room is full (3 players max)");
+                }
             } else {
                 alert("Room not found");
             }

@@ -13,7 +13,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 const AuctionRoom = ({ roomId }) => {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const userRole = searchParams.get('player'); // 'host' or 'guest'
+    const userRole = searchParams.get('player'); // 'host' or 'guest' or 'player3'
     const userName = searchParams.get('name');
 
     const [room, setRoom] = useState(null);
@@ -87,13 +87,14 @@ const AuctionRoom = ({ roomId }) => {
             'auctionState.isPaused': true,
             'auctionState.currentBid': 0,
             'auctionState.currentBidder': null,
-            'auctionState.timerExpiresAt': null
+            'auctionState.timerExpiresAt': null,
+            'auctionState.passedPlayers': [] // Reset passed players on completion
         };
 
         if (currentBidder) {
             // Sold!
             playSound('sold');
-            const winnerRole = currentBidder; // 'host' or 'guest'
+            const winnerRole = currentBidder; // 'host' or 'guest' or 'player3'
             updates[`${winnerRole}.budget`] = increment(-currentBid);
             updates[`${winnerRole}.team`] = arrayUnion({
                 ...currentPlayer,
@@ -113,14 +114,18 @@ const AuctionRoom = ({ roomId }) => {
             // Check if teams are full (20 players)
             const hostCount = (room.host.team?.length || 0) + (currentBidder === 'host' ? 1 : 0);
             const guestCount = (room.guest?.team?.length || 0) + (currentBidder === 'guest' ? 1 : 0);
+            const player3Count = (room.player3?.team?.length || 0) + (currentBidder === 'player3' ? 1 : 0);
 
-            const needsMorePlayers = hostCount < 20 || guestCount < 20;
+            // Assuming max 20 players per team
+            // If any team is < 20, we need more players
+            const needsMorePlayers = hostCount < 20 || guestCount < 20 || (room.player3 && player3Count < 20);
 
             if (needsMorePlayers) {
                 // Find unsold players to add back to the pool
                 const soldIds = new Set([
                     ...(room.host.team || []).map(p => p.id),
                     ...(room.guest?.team || []).map(p => p.id),
+                    ...(room.player3?.team || []).map(p => p.id),
                     ...(currentBidder ? [currentPlayer.id] : []) // Include just sold player
                 ]);
 
@@ -160,11 +165,18 @@ const AuctionRoom = ({ roomId }) => {
             'auctionState.isPaused': false,
             'auctionState.currentBid': currentPlayer.basePrice,
             'auctionState.currentBidder': null,
-            'auctionState.timerExpiresAt': Timestamp.fromMillis(Date.now() + 150000) // 150s
+            'auctionState.timerExpiresAt': Timestamp.fromMillis(Date.now() + 150000), // 150s
+            'auctionState.passedPlayers': [] // Reset passed players
         });
     };
 
     const handleBid = async (amount) => {
+        // Validation: Cannot bid if passed
+        if (room.auctionState.passedPlayers?.includes(userRole)) {
+            alert("You have withdrawn from this player!");
+            return;
+        }
+
         playSound('bid');
         const newBid = room.auctionState.currentBid + amount;
         const myBudget = room[userRole].budget;
@@ -188,19 +200,43 @@ const AuctionRoom = ({ roomId }) => {
     };
 
     const handleSkip = async () => {
-        // If opponent is winning, concede immediately
-        if (room.auctionState.currentBidder && room.auctionState.currentBidder !== userRole) {
-            // Trigger expiry immediately (Host will handle logic)
-            // We can just set timer to now
-            await updateDoc(doc(db, "rooms", roomId), {
+        // "Skip" now means "Withdraw" / "Pass"
+        if (room.auctionState.passedPlayers?.includes(userRole)) return;
+
+        // Add to passed list
+        await updateDoc(doc(db, "rooms", roomId), {
+            'auctionState.passedPlayers': arrayUnion(userRole)
+        });
+    };
+
+    // Effect to check for "Instant Win/End" when passedPlayers changes
+    useEffect(() => {
+        if (!room?.auctionState || room.auctionState.isPaused) return;
+
+        // Logic handled by HOST to avoid race conditions
+        if (userRole !== 'host') return;
+
+        const { passedPlayers, currentBidder } = room.auctionState;
+        const activePlayers = ['host', 'guest'];
+        if (room.player3) activePlayers.push('player3');
+
+        // Simple V1: If everyone active (except current bidder) passed, end it.
+        const everyoneElsePassed = activePlayers.filter(p => p !== currentBidder).every(p => passedPlayers?.includes(p));
+        const allPassed = activePlayers.every(p => passedPlayers?.includes(p));
+
+        if (currentBidder && everyoneElsePassed) {
+            // End immediately -> Sold to currentBidder
+            updateDoc(doc(db, "rooms", roomId), {
                 'auctionState.timerExpiresAt': Timestamp.fromMillis(Date.now())
             });
-        } else {
-            // If no one is winning, or I am winning (weird to skip if winning), just do nothing or maybe log it?
-            // For now, simple skip = concede if losing.
-            alert("You can only skip/concede if the opponent has the bid.");
+        } else if (!currentBidder && allPassed) {
+            // End immediately -> Unsold
+            updateDoc(doc(db, "rooms", roomId), {
+                'auctionState.timerExpiresAt': Timestamp.fromMillis(Date.now())
+            });
         }
-    };
+
+    }, [room?.auctionState?.passedPlayers, room?.auctionState?.currentBidder, room?.player3, userRole, roomId]);
 
     const handleJoin = async () => {
         if (userRole === 'guest' && !room.guest) {
@@ -210,15 +246,25 @@ const AuctionRoom = ({ roomId }) => {
                     budget: 1000000000,
                     team: []
                 },
-                status: 'ACTIVE'
+                status: room.player3 ? 'ACTIVE' : 'WAITING'
+            });
+        }
+        if (userRole === 'player3' && !room.player3) {
+            await updateDoc(doc(db, "rooms", roomId), {
+                player3: {
+                    name: userName,
+                    budget: 1000000000,
+                    team: []
+                },
+                status: room.guest ? 'ACTIVE' : 'WAITING'
             });
         }
     };
 
     if (!room) return <div className="glass-panel" style={{ padding: '2rem', margin: '2rem' }}>Loading Room...</div>;
 
-    // Auto-join for guest
-    if (userRole === 'guest' && !room.guest) {
+    // Auto-join logic
+    if ((userRole === 'guest' && !room.guest) || (userRole === 'player3' && !room.player3)) {
         return (
             <div className="glass-panel" style={{ padding: '2rem', margin: '2rem', textAlign: 'center' }}>
                 <h2>Join as {userName}?</h2>
@@ -227,24 +273,38 @@ const AuctionRoom = ({ roomId }) => {
         );
     }
 
-    if (room.status === 'WAITING') {
+    if (room.status === 'WAITING' && (!room.guest || !room.player3)) {
         return (
             <div className="glass-panel" style={{ padding: '2rem', margin: '2rem', textAlign: 'center' }}>
-                <h2>Waiting for opponent...</h2>
-                <p>Share Room ID: <strong style={{ color: 'var(--secondary)', fontSize: '1.2rem' }}>{roomId}</strong></p>
+                <h2>Waiting for other players...</h2>
+                <div style={{ display: 'flex', gap: '2rem', justifyContent: 'center', marginTop: '1rem' }}>
+                    <div>Guest: {room.guest ? '✅ Ready' : '❌ Waiting'}</div>
+                    <div>Player 3: {room.player3 ? '✅ Ready' : '❌ Waiting'}</div>
+                </div>
+                <p style={{ marginTop: '1rem' }}>Share Room ID: <strong style={{ color: 'var(--secondary)', fontSize: '1.2rem' }}>{roomId}</strong></p>
+                {userRole === 'host' && (
+                    <button
+                        className="btn-primary"
+                        style={{ marginTop: '1rem' }}
+                        onClick={() => updateDoc(doc(db, "rooms", roomId), { status: 'ACTIVE' })}
+                    >
+                        Start Anyway (2 Players)
+                    </button>
+                )}
             </div>
         );
     }
 
     const currentActualIndex = room.auctionOrder ? room.auctionOrder[room.auctionState.currentPlayerIndex] : room.auctionState.currentPlayerIndex;
     const currentPlayer = playersData[currentActualIndex];
-    const isMyTurn = room.auctionState.currentBidder !== userRole; // Actually anyone can bid if they pay more
+    const isMyTurn = room.auctionState.currentBidder !== userRole;
     const isHighestBidder = room.auctionState.currentBidder === userRole;
 
     // Calculate unsold players
     const soldPlayerIds = new Set([
         ...(room.host.team || []).map(p => p.id),
-        ...(room.guest?.team || []).map(p => p.id)
+        ...(room.guest?.team || []).map(p => p.id),
+        ...(room.player3?.team || []).map(p => p.id)
     ]);
 
     // Exclude sold players. 
@@ -258,7 +318,60 @@ const AuctionRoom = ({ roomId }) => {
                 players={unsoldPlayers}
             />
 
-            {/* Host Sidebar (Left) */}
+            {/* 1. Main Auction Controls Area */}
+            <div className={styles.mainArea}>
+                <div style={{ display: 'flex', justifyContent: 'center', width: '100%', alignItems: 'center', flexDirection: 'column', flex: 1 }}>
+                    <button
+                        className="btn-secondary"
+                        style={{ position: 'absolute', top: '20px', right: '20px', zIndex: 10 }}
+                        onClick={() => setShowPool(true)}
+                    >
+                        View Pool ({unsoldPlayers.length})
+                    </button>
+
+                    {room.status === 'COMPLETED' ? (
+                        <div className="glass-panel" style={{ padding: '2rem' }}>
+                            <h2>Auction Completed!</h2>
+                        </div>
+                    ) : (
+                        <>
+                            <div className={styles.statusOverlay}>
+                                {room.auctionState.isPaused ? 'Waiting for Next Round' : `Time Remaining: ${timeLeft}s`}
+                            </div>
+
+                            <PlayerCard
+                                player={currentPlayer}
+                                currentBid={room.auctionState.currentBid}
+                            />
+
+                            <div className={styles.timerBar}>
+                                <div
+                                    className={styles.timerFill}
+                                    style={{ width: `${(timeLeft / 150) * 100}%`, background: timeLeft < 10 ? 'var(--danger)' : 'var(--secondary)' }}
+                                />
+                            </div>
+
+                            {room.auctionState.isPaused ? (
+                                userRole === 'host' && (
+                                    <button className="btn-primary" onClick={startNextRound}>
+                                        Start Bidding for {currentPlayer?.name}
+                                    </button>
+                                )
+                            ) : (
+                                <BidControls
+                                    onBid={handleBid}
+                                    onSkip={handleSkip}
+                                    isHighestBidder={isHighestBidder}
+                                    isPaused={room.auctionState.isPaused}
+                                    hasPassed={room.auctionState.passedPlayers?.includes(userRole)}
+                                />
+                            )}
+                        </>
+                    )}
+                </div>
+            </div>
+
+            {/* 2. Host Sidebar */}
             <div className={styles.sidebar}>
                 <TeamDashboard
                     name={room.host.name}
@@ -268,57 +381,7 @@ const AuctionRoom = ({ roomId }) => {
                 />
             </div>
 
-            {/* Main Area */}
-            <div className={styles.mainArea}>
-                <button
-                    className="btn-secondary"
-                    style={{ position: 'absolute', top: '20px', right: '20px', zIndex: 10 }}
-                    onClick={() => setShowPool(true)}
-                >
-                    View Pool ({unsoldPlayers.length})
-                </button>
-
-                {room.status === 'COMPLETED' ? (
-                    <div className="glass-panel" style={{ padding: '2rem' }}>
-                        <h2>Auction Completed!</h2>
-                    </div>
-                ) : (
-                    <>
-                        <div className={styles.statusOverlay}>
-                            {room.auctionState.isPaused ? 'Waiting for Next Round' : `Time Remaining: ${timeLeft}s`}
-                        </div>
-
-                        <PlayerCard
-                            player={currentPlayer}
-                            currentBid={room.auctionState.currentBid}
-                        />
-
-                        <div className={styles.timerBar}>
-                            <div
-                                className={styles.timerFill}
-                                style={{ width: `${(timeLeft / 150) * 100}%`, background: timeLeft < 10 ? 'var(--danger)' : 'var(--secondary)' }}
-                            />
-                        </div>
-
-                        {room.auctionState.isPaused ? (
-                            userRole === 'host' && (
-                                <button className="btn-primary" onClick={startNextRound}>
-                                    Start Bidding for {currentPlayer?.name}
-                                </button>
-                            )
-                        ) : (
-                            <BidControls
-                                onBid={handleBid}
-                                onSkip={handleSkip}
-                                isHighestBidder={isHighestBidder}
-                                isPaused={room.auctionState.isPaused}
-                            />
-                        )}
-                    </>
-                )}
-            </div>
-
-            {/* Guest Sidebar (Right) */}
+            {/* 3. Guest Sidebar */}
             <div className={styles.sidebar}>
                 <TeamDashboard
                     name={room.guest?.name || 'Waiting...'}
@@ -326,6 +389,22 @@ const AuctionRoom = ({ roomId }) => {
                     team={room.guest?.team || []}
                     isCurrentUser={userRole === 'guest'}
                 />
+            </div>
+
+            {/* 4. Player 3 Sidebar */}
+            <div className={styles.sidebar}>
+                {room.player3 ? (
+                    <TeamDashboard
+                        name={room.player3.name}
+                        budget={room.player3.budget}
+                        team={room.player3.team}
+                        isCurrentUser={userRole === 'player3'}
+                    />
+                ) : (
+                    <div className="glass-panel" style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
+                        Waiting for Player 3...
+                    </div>
+                )}
             </div>
         </div>
     );
