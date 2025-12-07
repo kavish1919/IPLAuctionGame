@@ -1,0 +1,344 @@
+[
+    {
+        "id": 1,
+        "name": "Rohit Sharma",
+        "role": "Batsman",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/6.png"
+    },
+    {
+        "id": 2,
+        "name": "Travis Head",
+        "role": "Batsman",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/1020.png"
+    },
+    {
+        "id": 3,
+        "name": "Yashasvi Jaiswal",
+        "role": "Batsman",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/533.png"
+    },
+    {
+        "id": 4,
+        "name": "Abhishek Sharma",
+        "role": "Batsman",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/212.png"
+    },
+    {
+        "id": 5,
+        "name": "Ruturaj Gaikwad",
+        "role": "Batsman",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/5443.png"
+    },
+    {
+        "id": 6,
+        "name": "Shubman Gill",
+        "role": "Batsman",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/3761.png"
+    },
+    {
+        "id": 7,
+        "name": "Nicolas Pooran",
+        "role": "Batsman",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/1703.png"
+    },
+    {
+        "id": 8,
+        "name": "Suryakumar Yadav",
+        "role": "Batsman",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/108.png"
+    },
+    {
+        "id": 9,
+        "name": "Tilak Varma",
+        "role": "Batsman",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/993.png"
+    },
+    {
+        "id": 10,
+        "name": "Dewald Brevis",
+        "role": "Batsman",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/20593.png"
+    },
+    {
+        "id": 11,
+        "name": "Tim David",
+        "role": "Batsman",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/4524.png"
+    },
+    {
+        "id": 12,
+        "name": "Rinku Singh",
+        "role": "Batsman",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/3830.png"
+    },
+    {
+        "id": 13,
+        "name": "Shreyas Iyer",
+        "role": "Batsman",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/1563.png"
+    },
+    {
+        "id": 14,
+        "name": "Phil Salt",
+        "role": "Batsman",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/1005.png"
+    },
+    {
+        "id": 15,
+        "name": "Mitchell Marsh",
+        "role": "Batsman",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/221.png"
+    },
+    {
+        "id": 16,
+        "name": "Jos Buttler",
+        "role": "Wicketkeeper",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/509.png"
+    },
+    {
+        "id": 17,
+        "name": "Sanju Samson",
+        "role": "Wicketkeeper",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/258.png"
+    },
+    {
+        "id": 18,
+        "name": "Heinrich Klaasen",
+        "role": "Wicketkeeper",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/3869.png"
+    },
+    {
+        "id": 19,
+        "name": "KL Rahul",
+        "role": "Wicketkeeper",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/1125.png"
+    },
+    {
+        "id": 20,
+        "name": "Rishabh Pant",
+        "role": "Wicketkeeper",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/2972.png"
+    },
+    {
+        "id": 21,
+        "name": "Jitesh Sharma",
+        "role": "Wicketkeeper",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/3185.png"
+    },
+    {
+        "id": 22,
+        "name": "Andre Russell",
+        "role": "All-Rounder",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/177.png"
+    },
+    {
+        "id": 23,
+        "name": "Romario Shepherd",
+        "role": "All-Rounder",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/4987.png"
+    },
+    {
+        "id": 24,
+        "name": "Hardik Pandya",
+        "role": "All-Rounder",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/2740.png"
+    },
+    {
+        "id": 25,
+        "name": "Axar Patel",
+        "role": "All-Rounder",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/1113.png"
+    },
+    {
+        "id": 26,
+        "name": "Ravindra Jadeja",
+        "role": "All-Rounder",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/9.png"
+    },
+    {
+        "id": 27,
+        "name": "Sam Curran",
+        "role": "All-Rounder",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/5441.png"
+    },
+    {
+        "id": 28,
+        "name": "Marco Jansen",
+        "role": "All-Rounder",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/17068.png"
+    },
+    {
+        "id": 29,
+        "name": "Mitchell Santner",
+        "role": "All-Rounder",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/1903.png"
+    },
+    {
+        "id": 30,
+        "name": "Sunil Narine",
+        "role": "All-Rounder",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/203.png"
+    },
+    {
+        "id": 31,
+        "name": "Marcus Stoinis",
+        "role": "All-Rounder",
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/2.png"
+    },
+    {
+        "id": 32,
+        "name": "Jasprit Bumrah",
+        "role": "Pacer",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/1124.png"
+    },
+    {
+        "id": 33,
+        "name": "Pat Cummins",
+        "role": "Pacer",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/488.png"
+    },
+    {
+        "id": 34,
+        "name": "Mitchell Starc",
+        "role": "Pacer",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/94.png"
+    },
+    {
+        "id": 35,
+        "name": "Josh Hazlewood",
+        "role": "Pacer",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/857.png"
+    },
+    {
+        "id": 36,
+        "name": "Trent Boult",
+        "role": "Pacer",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/969.png"
+    },
+    {
+        "id": 37,
+        "name": "Mohammad Siraj",
+        "role": "Pacer",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/3840.png"
+    },
+    {
+        "id": 38,
+        "name": "Kagiso Rabada",
+        "role": "Pacer",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/1664.png"
+    },
+    {
+        "id": 39,
+        "name": "Bhuvneshwar Kumar",
+        "role": "Pacer",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/116.png"
+    },
+    {
+        "id": 40,
+        "name": "Arshdeep Singh",
+        "role": "Pacer",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/4698.png"
+    },
+    {
+        "id": 41,
+        "name": "Mohammad Shami",
+        "role": "Pacer",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/94.png"
+    },
+    {
+        "id": 42,
+        "name": "Yuzvendra Chahal",
+        "role": "Spinner",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/10.png"
+    },
+    {
+        "id": 43,
+        "name": "Kuldeep Yadav",
+        "role": "Spinner",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/261.png"
+    },
+    {
+        "id": 44,
+        "name": "Rashid Khan",
+        "role": "Spinner",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/2885.png"
+    },
+    {
+        "id": 45,
+        "name": "Noor Ahmed",
+        "role": "Spinner",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/20594.png"
+    },
+    {
+        "id": 46,
+        "name": "Ravi Bishnoi",
+        "role": "Spinner",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/5205.png"
+    },
+    {
+        "id": 47,
+        "name": "Adam Zampa",
+        "role": "Spinner",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/958.png"
+    },
+    {
+        "id": 48,
+        "name": "Varun Chakravarthy",
+        "role": "Spinner",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/5432.png"
+    },
+    {
+        "id": 49,
+        "name": "Sai Kishore",
+        "role": "Spinner",
+        "basePrice": 10000000,
+        "image": "https://documents.iplt20.com/ipl/IPLHeadshot2024/7124.png"
+    }
+]
